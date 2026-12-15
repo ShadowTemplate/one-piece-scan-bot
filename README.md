@@ -47,7 +47,7 @@ $ pip install --user -r requirements.txt
 * [Python 3.12](https://www.python.org/downloads/release/python-312/) - 
 Programming language
 
-* [python-telegram-bot](https://python-telegram-bot.org/) - Telegram API wrapper 
+* [Requests](https://requests.readthedocs.io/) - HTTP client used to call the Telegram Bot API
 * [pyquery](http://pyquery.readthedocs.io/en/latest/) - HTML parsing
 
 ---

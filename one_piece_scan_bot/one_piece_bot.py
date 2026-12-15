@@ -1,10 +1,10 @@
-import telegram
 import time
 import traceback
 
 from one_piece_scan_bot.constants import DROPBOX_BOT_DIR_PATH
 from one_piece_scan_bot.dropbox_service import DropboxService
 from one_piece_scan_bot.extractors import teams, artur
+from one_piece_scan_bot.telegram_client import TelegramBot
 from one_piece_scan_bot.logger import get_application_logger
 from one_piece_scan_bot.credentials import OP_BOT_TOKEN, TELEGRAM_CHAT_ID
 import one_piece_scan_bot.mloader_patch  # noqa: F401 (must be imported before the Document is used)
@@ -50,14 +50,14 @@ class ContentChecker:
             if self._is_old_content(file_dir, release_code):
                 return
             try:
-                op_bot = telegram.Bot(token=OP_BOT_TOKEN)
+                op_bot = TelegramBot(token=OP_BOT_TOKEN)
                 if artur_flag:
                     message = "Hey, pirati! Nuova analisi disponibile!"
                 else:
                     message = "Hey, pirati! Nuovo capitolo disponibile!"
                 message += f"\n\n{team.name}: {release_message}\n\nBuona lettura!"
                 self.storage_service.create_file(f"{file_dir}/{release_code}")
-                op_bot.sendMessage(
+                op_bot.send_message(
                     chat_id=TELEGRAM_CHAT_ID,
                     text=message,
                     disable_web_page_preview=True,
@@ -74,31 +74,31 @@ class ContentChecker:
                         doc.set_double_spread_version(want_double_spread_version=True)
                         doc_pdf = doc.build_from_url()
                         file_to_upload = doc_pdf.replace(".pdf", " double-spread.pdf")
-                        op_bot.sendDocument(
+                        op_bot.send_document(
                             chat_id=TELEGRAM_CHAT_ID,
-                            document=open(file_to_upload, 'rb'),
+                            document=file_to_upload,
                             caption="PDF",
                         )
                         doc.set_type('epub')
                         doc.set_kcc_option('--profile', 'KoCC')
                         doc_pdf = doc.build_from_url()
-                        op_bot.sendDocument(
+                        op_bot.send_document(
                             chat_id=TELEGRAM_CHAT_ID,
-                            document=open(doc_pdf, 'rb'),
+                            document=doc_pdf,
                             caption="KoCC",
                         )
                         doc.set_kcc_option('--profile', 'OBC')
                         doc_pdf = doc.build_from_url()
-                        op_bot.sendDocument(
+                        op_bot.send_document(
                             chat_id=TELEGRAM_CHAT_ID,
-                            document=open(doc_pdf, 'rb'),
+                            document=doc_pdf,
                             caption="OBC",
                         )
                 except Exception as exc:
                     log.warning("Unable to download and send Telegram chapter.")
                     log.warning(traceback.format_exc())
                     log.warning(f"Okay, pirate, we've had a problem here.\n{type(exc).__name__}: {str(exc)}")
-                    op_bot.sendMessage(
+                    op_bot.send_message(
                         chat_id=TELEGRAM_CHAT_ID,
                         text="Hey, pirati! La Marina ha sequestrato il capitolo: niente PDF questa settimana! ARRRWWW!",
                         disable_web_page_preview=True,
